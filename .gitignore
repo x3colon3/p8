@@ -1,0 +1,12 @@
+*
+!.
+!test.cpp
+!main.cpp
+!assert.cpp
+!assert.h
+!Makefile
+!flake.nix
+!flake.lock
+!.gitignore
+!README*
+!.envrc
