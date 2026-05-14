@@ -53,8 +53,9 @@ namespace NLP {
 	 * @return Number of characters consumed from the stream.
 	 */
 	unsigned int consumeWhitespace(std::fstream& fs) {
-		unsigned int length = 0;
 		char c;
+                unsigned int length = 0;
+                fs.get(c);
 
 		while (fs.get(c) && isWhitespace(c)) {
 			++length;
@@ -81,17 +82,16 @@ namespace NLP {
 	*
 	* On success, positions the cursor at the delimiter character following
 	* the token.
-	*
+                *
 	* @param fs Stream to read from.
 	* @param buffer Optional destination buffer.
 	* @return Length of the token read, or 0 on failure.
 	*/
 	unsigned int consumeToken(std::fstream& fs, char* buffer = NULL) {
-		std::streampos initialPos = fs.tellg();
-
-		unsigned int length = 0;
+                unsigned int length = 0;
 		unsigned int bufPos = 0;
 		char c;
+                fs.get(c);
 
 		while (fs.get(c) && !isWhitespace(c)) {
 			if (buffer && bufPos >= BUFFER_MAX - 1) {
@@ -105,7 +105,7 @@ namespace NLP {
 				buffer[0] = '\0';
 
 				fs.clear();
-				fs.seekg(initialPos);
+				fs.seekg(-length, std::ios::cur);
 
 				return 0;
 			}
@@ -113,14 +113,13 @@ namespace NLP {
 				buffer[bufPos] = c;
 				++bufPos;
 			}
-
 			++length;
 		}
-
 		if (buffer) {
 			buffer[bufPos] = '\0';
 		}
 		
+                
 		if (fs.bad()) {
 			std::cerr << "Fatal stream error." << std::endl;
 			return 0;
@@ -156,21 +155,21 @@ namespace NLP {
 		char buf2[BUFFER_MAX];
 		
 		unsigned int length = consumeToken(fs, buf);
-		while (length > 0 && consumeWhitespace(fs) > 0) {
+                unsigned int lengthWs = consumeWhitespace(fs);
+		while (length > 0 && lengthWs > 0) {
+                        std::cout << length << std::endl;
+                        std::cout << lengthWs << std::endl << std::endl;
 
 			sanitise((const char*) buf, buf2);
 			std::cout << buf2 << std::endl;
-			consumeWhitespace(fs);
-			char a;
-			fs.get(a);
-			std::cout << "After ws: " << a << std::endl;
-			fs.unget();
-
+                
 			length = consumeToken(fs, buf);
+                        lengthWs = consumeWhitespace(fs);
+                        fs.unget();
+                        
+        
 
-			fs.get(a);
-			std::cout << "After consume: " << a << std::endl;
-			fs.unget();
+
 		}
 
 		fs.close();
