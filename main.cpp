@@ -1,4 +1,5 @@
 #include <iostream>
+#include "Nlp.h"
 
 template<typename V, typename E>
 void assertEqImpl(V value, E expected, const char* _value,
@@ -24,6 +25,7 @@ template void assertEqImpl<int, int>(int, int, const char*, const char*, int,
 	const char*, const char*);
 
 int main() {
-	ASSERT_EQ(1,2);
+	ASSERT_EQ(1,1);
+	std::cout << NLP::countTokens("bash.txt") << std::endl;
 	return 0;
 }
